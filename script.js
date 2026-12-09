@@ -83,11 +83,14 @@
   }
 
   /* ---------- Highlight the nav link of the section in view ---------- */
-  var links = document.querySelectorAll(".nav-links a");
+  /* Only in-page links (href="#...") take part; links to other pages are left alone. */
+  var links = Array.prototype.filter.call(document.querySelectorAll(".nav-links a"), function (a) {
+    return a.getAttribute("href").charAt(0) === "#";
+  });
   var map = {};
   links.forEach(function (a) { map[a.getAttribute("href").slice(1)] = a; });
 
-  if ("IntersectionObserver" in window) {
+  if ("IntersectionObserver" in window && links.length) {
     var spy = new IntersectionObserver(function (entries) {
       entries.forEach(function (entry) {
         if (entry.isIntersecting && map[entry.target.id]) {
